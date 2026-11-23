@@ -26,7 +26,8 @@ LSP semantic analysis; go-to-definition and type checking are a later phase.
 
 ## 2. What the optional bridge adds
 
-The companion `ai_bridge.py` is distributed separately as
+The companion `ai_bridge.py` is built from this repository's tracked
+`bridge-src/` sources and packaged separately as
 `salt-ai-pillar-bridge-0.3.2.tar.gz`. It provides:
 
 - `POST /validate` — PyYAML plus schema diagnostics for YAML-like documents.
@@ -121,8 +122,11 @@ are used unchanged. Other settings (`enabled`, `languageCompletions`, `useAI`,
 
 ## 5. Building the VSIX
 
+No prebuilt binaries are published. Both artifacts are produced from this
+repository by the scripts below, so their inputs can be reviewed locally.
+
 ```bash
-cd /path/to/vscode-ai-pillar
+cd /path/to/salt-ai-pillar-intellisense
 ./build-release.sh
 sha256sum -c local.salt-ai-pillar-intellisense-0.3.2.vsix.sha256
 ```
@@ -153,10 +157,11 @@ sha256sum -c salt-ai-pillar-bridge-0.3.2.tar.gz.sha256
 
 The bundle contains a sanitised `ai_bridge.py`, the shared scanner engine
 `ask-ollama-pillars.py`, the Salt schema, MIT licence and
-`BRIDGE-README.md`. Development-host paths are rewritten to portable defaults.
-It never includes a token, log, model weight, or local note. Users generate
-their own 0600 token after extracting; the extension's default
-`tokenPath` matches the bridge default.
+`BRIDGE-README.md`. The build script copies the tracked `bridge-src/` files,
+is relative to its own location, and fails closed if a development-host
+identifier or private state reappears. It never includes a token, log, model
+weight, or local note. Users generate their own 0600 token after extracting;
+the extension's default `tokenPath` matches the bridge default.
 
 ## 6. Security properties retained
 

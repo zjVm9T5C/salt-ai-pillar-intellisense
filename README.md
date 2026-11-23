@@ -34,7 +34,7 @@ uses the Python standard library plus optional PyYAML.
 | Feature | Requirements |
 | --- | --- |
 | Offline completions, Salt schema completions | VS Code 1.90+ only |
-| Validate / scan commands | Companion loopback bridge from `salt-ai-pillar-bridge-0.3.2.tar.gz`, Python 3, PyYAML recommended, 0600 shared token file |
+| Validate / scan commands | Companion loopback bridge built from this repository (see [Start the bridge](#start-the-bridge-optional)), Python 3, PyYAML recommended, 0600 shared token file |
 | Optional AI completions (`useAI`) | All of the above, plus a local Ollama listener and an explicitly pulled model |
 
 **No model is required** for offline IntelliSense, Salt schema completions,
@@ -111,15 +111,27 @@ would require a separate security design.
 
 ## Start the bridge (optional)
 
-Users should download and extract `salt-ai-pillar-bridge-0.3.2.tar.gz`. It
-contains sanitised, portable copies of `ai_bridge.py`, the scanner engine and
-the schema. The variables below are just shell conveniences; they are not
-created by the VSIX.
+There is no prebuilt binary to download. The bridge kit is **built from this
+repository**, so the sources can be reviewed and the result reproduced:
 
 ```bash
+git clone <repository-url> salt-ai-pillar-intellisense
+cd salt-ai-pillar-intellisense
+./build-bridge-release.sh
+sha256sum -c salt-ai-pillar-bridge-0.3.2.tar.gz.sha256
+tar -xzf salt-ai-pillar-bridge-0.3.2.tar.gz
+cd salt-ai-pillar-bridge-0.3.2
+```
+
+The extracted kit contains sanitised, portable copies of `ai_bridge.py`, the
+scanner engine and the schema. The variables below are just shell
+conveniences; they are not created by the VSIX or by the build script.
+
+```bash
+KIT="$PWD"
 TOKEN_PATH="$HOME/ai-notes/bridge-token"
-SCHEMA="$HOME/vscode-ai-pillar/schemas/salt-pillar.schema.json"
-BRIDGE="$HOME/ai-notes/ai_bridge.py"
+SCHEMA="$KIT/schemas/salt-pillar.schema.json"
+BRIDGE="$KIT/ai_bridge.py"
 
 openssl rand -hex 32 > "$TOKEN_PATH"
 chmod 0600 "$TOKEN_PATH"
@@ -142,7 +154,9 @@ loopback, and the token is intentionally excluded by the local backup scripts.
 ## Install / uninstall
 
 ```bash
-# Set CODE to your VS Code server CLI, then:
+# Build from source, then set CODE to your VS Code server CLI:
+./build-release.sh
+sha256sum -c local.salt-ai-pillar-intellisense-0.3.2.vsix.sha256
 $CODE ext install ./local.salt-ai-pillar-intellisense-0.3.2.vsix
 $CODE ext list
 $CODE ext uninstall local.salt-ai-pillar-intellisense
